@@ -51,7 +51,7 @@ Setiap kali satu langkah selesai, ganti tandanya dan isi bagian Catatan progres 
 
 ## Pengecek
 
-- **Job:** 2 (bisa 1 sampai 3) lewat fitur matrix, diatur dengan GitHub Variables `JUMLAH_JOB`. Di Tahap 4 harus bisa diubah lewat panel. Daftar dibagi per blok berurutan.
+- **Job:** 2 (bisa 1 sampai 3) lewat fitur matrix, diatur lewat panel (tabel `pengaturan`); GitHub Variables `JUMLAH_JOB` hanya cadangan kalau panel tidak menjawab. Daftar dibagi per blok berurutan.
 - **Tumpang tindih:** pakai `concurrency` dengan `cancel-in-progress: false`.
 - **Pemicu:** POST ke `https://api.github.com/repos/{owner}/{repo}/actions/workflows/cek-live.yml/dispatches` dengan body `{"ref":"main"}`. Token GitHub jenis fine-grained, izin Actions tulis, hanya untuk repo ini.
 - **Gagal dicek:** statusnya tidak diketahui, bukan offline. Live tidak dianggap selesai.
@@ -312,7 +312,15 @@ Jangan lanjut kalau cek status live gagal. Bahas cara lain dulu.
 
 ⬜ Rapikan tampilan HP dan tema gelap
 
-⬜ Atur jumlah job lewat panel
+🟨 Atur jumlah job lewat panel
+
+🟨 Favorit (hanya tampilan panel)
+
+🟨 Unggah file yang lebih rapi
+
+🟨 Logo, navbar HP, judul Akun (modal tambah) dan Riwayat (per hari)
+
+🟨 Peringatan pengecek berhenti di Beranda
 
 ### Tahap 5: naik bertahap
 
@@ -345,3 +353,7 @@ Jangan lanjut kalau cek status live gagal. Bahas cara lain dulu.
 **25 Des 2026, sebelum ganti chat:** halaman detail akun dan kartu baru disetujui, kode belum diubah. Kode terbaru ada di https://github.com/oasisbaru/notif-live. Perlu dikonfirmasi: `sql/hapus-otomatis.sql` sudah dijalankan di Supabase atau belum.
 
 **25 Des 2026, halaman detail:** `/akun/[username]` dan kartu live baru dibuat. Build lolos dan alur klik diuji dengan data tiruan. Nama di tabel Akun dan Riwayat sekarang membuka halaman detail. "Jam biasanya mulai" tampil kalau ada minimal 5 live dan separuhnya jatuh dalam rentang 3 jam yang sama. Berikutnya: pasang dan coba di data asli.
+
+**25 Des 2026, job, favorit, unggah:** dibuat atur jumlah job di Beranda, favorit, dan unggah file dengan tarik-lepas. Perlu `sql/favorit-dan-job.sql` dijalankan sebelum push. Mulai sekarang dokumen ini dikirim terpisah dari zip. Berikutnya: pasang dan coba, lalu bahas tampilan logo dan judul halaman.
+
+**25 Des 2026, tampilan:** logo diperbesar, navbar HP dirapikan, Tambah akun jadi modal, Riwayat dikelompokkan per hari, dan ada peringatan kalau pengecek diam 1 jam atau lebih. `sql/favorit-dan-job.sql` ikut disimpan di repo. Berikutnya: pasang, coba, lalu tes 50 akun.
