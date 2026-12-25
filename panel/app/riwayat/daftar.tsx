@@ -84,16 +84,19 @@ export default function Daftar({ data, kini }: { data: Baris[]; kini: number }) 
           {kunci && <h2 className="pt-2 font-semibold">{judulHari(kunci)}</h2>}
           <ul className="space-y-2">
             {isi.map((b) => (
-              <li key={b.id} className="kartu flex flex-wrap items-center justify-between gap-x-4 gap-y-1 transition-colors hover:border-coral">
-                <Link className="min-w-0 break-all font-medium hover:text-coral" title="Lihat detail akun ini" href={`/akun/${b.akun.username}`}>
-                  {nama(b)}<span className="block text-sm font-normal text-muted">@{b.akun.username}</span>
+              <li key={b.id} className="kartu flex flex-wrap items-center gap-x-4 gap-y-3 transition-colors hover:border-coral">
+                <Link className="min-w-0 flex-1 break-words font-medium hover:text-coral" title="Lihat detail akun ini" href={`/akun/${b.akun.username}`}>
+                  {nama(b)}
+                  {!b.selesai && <span className="ml-2 inline-block rounded-full bg-coral px-2 text-xs leading-5 text-[#2D3142]">Live</span>}
+                  <span className="block text-sm font-normal text-muted">@{b.akun.username}</span>
                 </Link>
-                <div className="ml-auto text-right text-sm">
+                <div className="text-right text-sm">
                   <p>{waktu(b)}</p>
-                  <p>{!b.selesai && <span className="mr-2 rounded-full bg-coral px-2 py-0.5 text-[#2D3142]">Masih live</span>}{durasi(menit(b))}</p>
+                  <p className="text-muted">{durasi(menit(b))}</p>
                 </div>
-                {!b.selesai && (
-                  <a className="tombol w-full sm:w-auto" href={`https://www.tiktok.com/@${b.akun.username}/live`} target="_blank" rel="noreferrer">
+                {/* lebar tetap, supaya kolom waktu sejajar di semua baris */}
+                {b.selesai ? <span className="hidden w-28 sm:block" /> : (
+                  <a className="tombol w-full sm:w-28" href={`https://www.tiktok.com/@${b.akun.username}/live`} target="_blank" rel="noreferrer">
                     <Eye size={16} />Tonton
                   </a>
                 )}
