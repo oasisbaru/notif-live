@@ -1,0 +1,12 @@
+@import "tailwindcss";
+:root{--bg:#FCF0DA;--card:#FFF7E8;--ink:#2F2A27;--muted:#5E5650;--line:#AEAC78;color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#4C4541;--card:#59514C;--ink:#FFF6E5;--muted:#E3D8C3;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#4C4541;--card:#59514C;--ink:#FFF6E5;--muted:#E3D8C3;color-scheme:dark}
+@theme inline{--color-bg:var(--bg);--color-card:var(--card);--color-ink:var(--ink);--color-muted:var(--muted);--color-line:var(--line);--font-sans:var(--font-geist),sans-serif}
+body{background:var(--bg);color:var(--ink)}
+@layer components{
+.kartu{@apply rounded-2xl border border-line/50 bg-card p-4}
+.tombol{@apply inline-block cursor-pointer rounded-lg bg-[#F2C46A] px-4 py-2 font-medium text-[#2F2A27]}
+.kecil{@apply inline-block cursor-pointer rounded-lg border border-line px-3 py-1.5 text-sm}
+.isian{@apply w-full rounded-lg border border-line bg-bg px-3 py-2}
+}
