@@ -88,7 +88,6 @@ async def main():
     async with httpx.AsyncClient(timeout=30) as http:
         data = await panel(http, "GET", "/api/checker/accounts")
         if data is None:
-            await kirim(http, f"⚠️ Job {ke}: daftar akun tidak bisa diambil dari panel.")
             sys.exit("Gagal mengambil daftar akun")
         akun = bagi(data["akun"], ke, total)
         print(f"job {ke}/{total}: {len(akun)} akun", flush=True)
@@ -153,7 +152,6 @@ async def main():
         print(f"selesai, gagal: {jumlah_gagal}", flush=True)
 
         if berhenti:
-            await kirim(http, f"⚠️ Job {ke} dihentikan: pengecekan terus gagal. Mungkin diblokir TikTok.")
             sys.exit("Putaran dihentikan")
 
     await asyncio.sleep(ISTIRAHAT_AKHIR)

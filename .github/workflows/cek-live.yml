@@ -46,3 +46,28 @@ jobs:
           CHECKER_KEY: ${{ secrets.CHECKER_KEY }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+  kabar:
+    needs: cek
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          HASIL: ${{ needs.cek.result }}
+          BOT: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          CHAT: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          sebelumnya=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/cek-live.yml/runs?status=completed&per_page=20" \
+            --jq '[.workflow_runs[] | select(.conclusion=="success" or .conclusion=="failure")][0].conclusion')
+          pesan=""
+          if [ "$HASIL" = "failure" ] && [ "$sebelumnya" != "failure" ]; then
+            pesan="⚠️ Pengecek bermasalah. Lihat tab Actions di GitHub."
+          elif [ "$HASIL" = "success" ] && [ "$sebelumnya" = "failure" ]; then
+            pesan="✅ Pengecek normal lagi."
+          fi
+          if [ -n "$pesan" ]; then
+            curl -sS -o /dev/null --fail "https://api.telegram.org/bot$BOT/sendMessage" \
+              --data-urlencode "chat_id=$CHAT" --data-urlencode "text=$pesan"
+          fi
