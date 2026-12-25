@@ -2,14 +2,14 @@ import { db } from "./server";
 
 export type Akun = {
   id: number; username: string; nama_tampil: string | null; urutan: number;
-  aktif: boolean; sedang_live: boolean; gagal_beruntun: number;
+  aktif: boolean; sedang_live: boolean; gagal_beruntun: number; terakhir_live: string | null;
 };
 
 export async function semuaAkun() {
   const akun: Akun[] = [];
   for (let dari = 0; ; dari += 500) {
     const { data, error } = await db().from("akun")
-      .select("id, username, nama_tampil, urutan, aktif, sedang_live, gagal_beruntun")
+      .select("id, username, nama_tampil, urutan, aktif, sedang_live, gagal_beruntun, terakhir_live")
       .order("urutan").order("id").range(dari, dari + 499);
     if (error) throw new Error(error.message);
     akun.push(...(data as Akun[]));

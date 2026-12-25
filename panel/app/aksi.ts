@@ -1,5 +1,6 @@
 "use server";
 import { revalidatePath } from "next/cache";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { buatSesi, sudahMasuk } from "../lib/auth";
 import { semuaAkun, urai } from "../lib/akun";
@@ -20,23 +21,30 @@ export async function masuk(_: string, form: FormData) {
   redirect("/");
 }
 
-export async function ubahAkun(form: FormData) {
+export async function ubahAkun(aksi: "jeda" | "aktifkan" | "hapus" | "atas", ids: number[]) {
   await wajibMasuk();
-  const id = Number(form.get("id"));
-  const aksi = form.get("aksi");
   const tabel = () => db().from("akun");
-  if (aksi === "hapus") cek(await tabel().delete().eq("id", id));
-  if (aksi === "aktifkan") cek(await tabel().update({ aktif: true }).eq("id", id));
-  if (aksi === "jeda") {
-    // akun yang dijeda tidak dicek lagi, jadi live-nya ditutup sekarang
-    cek(await tabel().update({ aktif: false, sedang_live: false }).eq("id", id));
-    cek(await db().from("riwayat_live").update({ selesai: new Date().toISOString() }).eq("akun_id", id).is("selesai", null));
+  // dipecah per 100 supaya permintaan tidak terlalu panjang
+  for (let i = 0; i < ids.length; i += 100) {
+    const bagian = ids.slice(i, i + 100);
+    if (aksi === "hapus") cek(await tabel().delete().in("id", bagian));
+    if (aksi === "aktifkan") cek(await tabel().update({ aktif: true }).in("id", bagian));
+    if (aksi === "jeda") {
+      // akun yang dijeda tidak dicek lagi, jadi live-nya ditutup sekarang
+      cek(await tabel().update({ aktif: false, sedang_live: false }).in("id", bagian));
+      cek(await db().from("riwayat_live").update({ selesai: new Date().toISOString() }).in("akun_id", bagian).is("selesai", null));
+    }
   }
   if (aksi === "atas") {
     const [pertama] = await semuaAkun();
-    cek(await tabel().update({ urutan: pertama.urutan - 1 }).eq("id", id));
+    cek(await tabel().update({ urutan: pertama.urutan - 1 }).eq("id", ids[0]));
   }
-  revalidatePath("/");
+  revalidatePath("/", "layout");
+}
+
+export async function keluar() {
+  (await cookies()).delete("sesi");
+  redirect("/");
 }
 
 export type Ringkas = { baru: string[]; ada: number; salah: string[]; pesan?: string };
@@ -56,6 +64,6 @@ export async function tambah(_: Ringkas | null, form: FormData): Promise<Ringkas
     baru.map((username, i) => ({ username, urutan: mulai + i })),
     { onConflict: "username", ignoreDuplicates: true },
   ));
-  revalidatePath("/");
+  revalidatePath("/", "layout");
   return { ...hasil, pesan: `${baru.length} akun disimpan.` };
 }

@@ -6,5 +6,5 @@ export default function Tema() {
     el.dataset.theme = gelap ? "light" : "dark";
     try { localStorage.setItem("tema", el.dataset.theme); } catch {}
   }
-  return <button className="kecil" onClick={ganti}>Ganti tema</button>;
+  return <button className="kecil text-white" onClick={ganti}>Ganti tema</button>;
 }
