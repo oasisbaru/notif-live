@@ -19,7 +19,7 @@ Setiap kali satu langkah selesai, ganti tandanya dan isi bagian Catatan progres 
 
 ## Status saat ini
 
-**Tahap 4A selesai** (panel, cron-job.org, notif). 4B dibuat, menunggu dipasang dan dicoba. Tes Tahap 1 di jam berbeda masih perlu dilakukan.
+**Tahap 4A selesai** (panel, cron-job.org, notif). 4B terpasang. Halaman detail akun dan kartu live baru sudah dibuat, menunggu dipasang dan dicoba. Tes Tahap 1 di jam berbeda masih perlu dilakukan.
 
 ## Tujuan dan batasan
 
@@ -84,6 +84,13 @@ Kalau nama tampilan tidak ada, cukup `🔴 @username sedang live`.
 Waktu mulai, selesai, dan durasi adalah perkiraan, sesuai kapan skrip mengetahuinya. Waktu ditampilkan dalam WIB.
 
 **Tampilan yang disepakati:** navbar (Beranda, Akun), tabel di halaman Akun (kartu di HP), grid ringkasan, logo sendiri, ikon Lucide, tema gelap bawaan, muat ulang otomatis tiap 1 menit. Warna: `#2D3142`, `#4F5D75`, `#BFC0C0`, `#FFFFFF`, `#EF8354`. Font Geist.
+
+## Halaman detail akun (dibuat, menunggu dicoba)
+
+- Kartu live: lingkaran huruf awal, nama, username, lama live. Bagian atas kartu membuka `/akun/[username]`.
+- Tombol Tonton di baris tersendiri di bawah garis pemisah, membuka TikTok di tab baru. Tombol tidak berada di dalam area klik kartu dan tidak menumpuk (dua tautan terpisah, tanpa posisi absolut).
+- Isi halaman (data 14 hari): status dan lama live sekarang, jumlah live, total dan rata-rata durasi, jam biasanya mulai (kalau data cukup), daftar live, tombol Tonton.
+- Bisa dibuka juga dari tabel Akun dan Riwayat.
 
 ## Database
 
@@ -287,9 +294,9 @@ Jangan lanjut kalau cek status live gagal. Bahas cara lain dulu.
 
 ✅ Tambah batch dan unggah file
 
-🟨 Riwayat, filter, urutan, unduh CSV
+✅ Riwayat, filter, urutan, unduh CSV
 
-🟨 Buka profil, label Perlu dicek (gagal 5 kali), unduh daftar akun TXT
+✅ Buka profil, label Perlu dicek (gagal 5 kali), unduh daftar akun TXT
 
 🟨 Hapus otomatis lebih dari 14 hari
 
@@ -300,6 +307,8 @@ Jangan lanjut kalau cek status live gagal. Bahas cara lain dulu.
 ✅ Isian dikosongkan setelah simpan
 
 ✅ Hover, ikon tombol, dan tema gelap bawaan
+
+🟨 Halaman detail akun `/akun/[username]` dan kartu live baru
 
 ⬜ Rapikan tampilan HP dan tema gelap
 
@@ -332,3 +341,7 @@ Jangan lanjut kalau cek status live gagal. Bahas cara lain dulu.
 **25 Des 2026, penutup 4A:** perbaikan tampilan terpasang, cron-job.org dan notif dikonfirmasi oke. Berikutnya: diskusi 4B.
 
 **25 Des 2026, Tahap 4B:** disepakati tetap navbar. Riwayat, unduh TXT/CSV, buka profil, dan `sql/hapus-otomatis.sql` dibuat. Berikutnya: pasang, jalankan SQL, coba.
+
+**25 Des 2026, sebelum ganti chat:** halaman detail akun dan kartu baru disetujui, kode belum diubah. Kode terbaru ada di https://github.com/oasisbaru/notif-live. Perlu dikonfirmasi: `sql/hapus-otomatis.sql` sudah dijalankan di Supabase atau belum.
+
+**25 Des 2026, halaman detail:** `/akun/[username]` dan kartu live baru dibuat. Build lolos dan alur klik diuji dengan data tiruan. Nama di tabel Akun dan Riwayat sekarang membuka halaman detail. "Jam biasanya mulai" tampil kalau ada minimal 5 live dan separuhnya jatuh dalam rentang 3 jam yang sama. Berikutnya: pasang dan coba di data asli.

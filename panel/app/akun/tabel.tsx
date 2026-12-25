@@ -1,5 +1,6 @@
 "use client";
 import { ArrowUpToLine, Download, ExternalLink, Pause, Play, Trash2 } from "lucide-react";
+import Link from "next/link";
 import { useState, useTransition } from "react";
 import type { Akun } from "../../lib/akun";
 import { ubahAkun } from "../aksi";
@@ -101,8 +102,9 @@ export default function Tabel({ akun }: { akun: Akun[] }) {
               </td>
               <td className="hidden p-3 md:table-cell">{akun.indexOf(a) + 1}</td>
               <td className="inline-block break-all md:table-cell md:p-3">
-                <a href={`https://www.tiktok.com/@${a.username}`} target="_blank" rel="noreferrer" className="font-medium">{nama(a)}</a>
-                <span className="block text-sm text-muted">@{a.username}</span>
+                <Link href={`/akun/${a.username}`} className="block font-medium hover:text-coral">
+                  {nama(a)}<span className="block text-sm font-normal text-muted">@{a.username}</span>
+                </Link>
               </td>
               <td className="block py-1 md:table-cell md:p-3">
                 <span className={status(a) === "Live" ? "rounded-full bg-coral px-2 py-0.5 text-sm text-[#2D3142]" : ""}>{status(a)}</span>

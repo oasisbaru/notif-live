@@ -1,8 +1,9 @@
 "use client";
 import { Download } from "lucide-react";
+import Link from "next/link";
 import { useState } from "react";
 import { unduh } from "../unduh";
-import { wib } from "../waktu";
+import { durasi, wib } from "../waktu";
 
 export type Baris = { id: number; mulai: string; selesai: string | null; akun: { username: string; nama_tampil: string | null } };
 
@@ -19,7 +20,6 @@ export default function Daftar({ data, kini }: { data: Baris[]; kini: number }) 
   const [batas, setBatas] = useState(50);
 
   const menit = (b: Baris) => Math.max(0, Math.round(((b.selesai ? Date.parse(b.selesai) : kini) - Date.parse(b.mulai)) / 60000));
-  const durasi = (m: number) => (m < 60 ? `${m} menit` : `${Math.floor(m / 60)} jam ${m % 60} menit`);
   const nama = (b: Baris) => b.akun.nama_tampil ?? b.akun.username;
   const q = cari.trim().replace(/^@/, "").toLowerCase();
   const sejak = tanggal(kini - (Number(rentang) - 1) * 864e5);
@@ -58,9 +58,9 @@ export default function Daftar({ data, kini }: { data: Baris[]; kini: number }) 
       <ul className="space-y-2">
         {daftar.slice(0, batas).map((b) => (
           <li key={b.id} className="kartu grid gap-1 transition-colors hover:border-coral md:grid-cols-4 md:items-center">
-            <button className="break-all text-left font-medium" title="Lihat riwayat akun ini" onClick={() => { setCari("@" + b.akun.username); setBatas(50); }}>
-              {nama(b)}<span className="block text-sm text-muted">@{b.akun.username}</span>
-            </button>
+            <Link className="break-all font-medium hover:text-coral" title="Lihat detail akun ini" href={`/akun/${b.akun.username}`}>
+              {nama(b)}<span className="block text-sm font-normal text-muted">@{b.akun.username}</span>
+            </Link>
             <p className="text-sm">Mulai {wib(b.mulai)}</p>
             <p className="text-sm">{b.selesai ? `Selesai ${wib(b.selesai)}` : <span className="rounded-full bg-coral px-2 py-0.5 text-[#2D3142]">Masih live</span>}</p>
             <p className="text-sm md:text-right">{durasi(menit(b))}</p>
