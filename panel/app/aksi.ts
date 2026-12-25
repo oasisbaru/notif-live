@@ -47,7 +47,7 @@ export async function keluar() {
   redirect("/");
 }
 
-export type Ringkas = { baru: string[]; ada: number; salah: string[]; pesan?: string };
+export type Ringkas = { baru: string[]; ada: number; salah: string[]; pesan?: string; gagal?: string };
 
 export async function tambah(_: Ringkas | null, form: FormData): Promise<Ringkas> {
   await wajibMasuk();
@@ -60,10 +60,11 @@ export async function tambah(_: Ringkas | null, form: FormData): Promise<Ringkas
 
   const urutan = akun.map((a) => a.urutan);
   const mulai = form.get("posisi") === "awal" ? Math.min(0, ...urutan) - baru.length : Math.max(0, ...urutan) + 1;
-  cek(await db().from("akun").upsert(
+  const { error } = await db().from("akun").upsert(
     baru.map((username, i) => ({ username, urutan: mulai + i })),
     { onConflict: "username", ignoreDuplicates: true },
-  ));
+  );
+  if (error) return { ...hasil, gagal: "Gagal menyimpan. Coba tekan Simpan lagi." };
   revalidatePath("/", "layout");
   return { ...hasil, pesan: `${baru.length} akun disimpan.` };
 }

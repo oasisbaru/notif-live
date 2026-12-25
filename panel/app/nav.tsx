@@ -1,4 +1,5 @@
 "use client";
+import { House, LogOut, Users } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -21,14 +22,14 @@ export default function Nav() {
   return (
     <nav className="bg-nav text-white">
       <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-2 px-4 py-3">
-        <Image src="https://thesvg.org/icons/nx/dark.svg" alt="" width={28} height={28} className="rounded bg-white p-0.5" />
-        {[["/", "Beranda"], ["/akun", "Akun"]].map(([href, nama]) => (
+        <Image src="/logo.svg" alt="Notif Live" width={32} height={32} className="rounded-full ring-1 ring-white/30" />
+        {([["/", "Beranda", House], ["/akun", "Akun", Users]] as const).map(([href, nama, Ikon]) => (
           <Link key={href} href={href} aria-current={path === href ? "page" : undefined}
-            className={`rounded-lg px-3 py-1.5 ${path === href ? "bg-coral text-[#2D3142]" : ""}`}>{nama}</Link>
+            className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 transition ${path === href ? "bg-coral text-[#2D3142]" : "hover:bg-white/10"}`}><Ikon size={16} />{nama}</Link>
         ))}
         <div className="ml-auto flex gap-2">
           <Tema />
-          <form action={keluar}><button className="kecil">Keluar</button></form>
+          <form action={keluar}><button className="kecil"><LogOut size={16} />Keluar</button></form>
         </div>
       </div>
     </nav>

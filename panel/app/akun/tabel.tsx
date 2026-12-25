@@ -1,4 +1,5 @@
 "use client";
+import { ArrowUpToLine, Pause, Play, Trash2 } from "lucide-react";
 import { useState, useTransition } from "react";
 import type { Akun } from "../../lib/akun";
 import { ubahAkun } from "../aksi";
@@ -40,7 +41,7 @@ export default function Tabel({ akun }: { akun: Akun[] }) {
   }
 
   return (
-    <section className="space-y-3">
+    <section className={`space-y-3 ${pilih.length ? "pb-24" : ""}`}>
       <input value={cari} onChange={(e) => { setCari(e.target.value); reset(); }} placeholder="Cari nama atau username" aria-label="Cari" className="isian" />
       <div className="flex flex-wrap items-center gap-2">
         {["Semua", "Live", "Dijeda", "Gagal"].map((f) => (
@@ -51,10 +52,10 @@ export default function Tabel({ akun }: { akun: Akun[] }) {
         </label>
       </div>
       {pilih.length > 0 && (
-        <div className="kartu flex flex-wrap items-center gap-2">
+        <div className="kartu fixed inset-x-3 bottom-3 z-10 mx-auto flex max-w-xl flex-wrap items-center gap-2 shadow-lg">
           <span>{pilih.length} dipilih</span>
           {(["jeda", "aktifkan", "hapus"] as const).map((x) => (
-            <button key={x} disabled={tunggu} onClick={() => jalankan(x, pilih)} className="kecil capitalize">{x}</button>
+            <button key={x} disabled={tunggu} onClick={() => jalankan(x, pilih)} className="kecil capitalize">{x === "jeda" ? <Pause size={16} /> : x === "aktifkan" ? <Play size={16} /> : <Trash2 size={16} />}{x}</button>
           ))}
         </div>
       )}
@@ -74,7 +75,7 @@ export default function Tabel({ akun }: { akun: Akun[] }) {
         </thead>
         <tbody className="block md:table-row-group">
           {baris.map((a) => (
-            <tr key={a.id} className="kartu mb-2 block md:mb-0 md:table-row md:border-b md:border-line">
+            <tr key={a.id} className="kartu mb-2 block transition-colors hover:bg-line/20 md:mb-0 md:table-row md:border-b md:border-line">
               <td className="inline-block pr-2 md:table-cell md:p-3">
                 <input type="checkbox" aria-label={`Pilih ${a.username}`} checked={pilih.includes(a.id)}
                   onChange={() => setPilih(pilih.includes(a.id) ? pilih.filter((i) => i !== a.id) : [...pilih, a.id])} />
@@ -92,9 +93,15 @@ export default function Tabel({ akun }: { akun: Akun[] }) {
               </td>
               <td className="block whitespace-nowrap md:table-cell md:p-3">
                 <div className="flex gap-1">
-                  <button disabled={tunggu} className="kecil" onClick={() => jalankan(a.aktif ? "jeda" : "aktifkan", [a.id])}>{a.aktif ? "Jeda" : "Aktifkan"}</button>
-                  <button disabled={tunggu} className="kecil" onClick={() => jalankan("atas", [a.id])}>Ke atas</button>
-                  <button disabled={tunggu} className="kecil" onClick={() => jalankan("hapus", [a.id])}>Hapus</button>
+                  {([
+                    a.aktif ? ["jeda", "Jeda", Pause] : ["aktifkan", "Aktifkan", Play],
+                    ["atas", "Ke atas", ArrowUpToLine],
+                    ["hapus", "Hapus", Trash2],
+                  ] as [Parameters<typeof ubahAkun>[0], string, typeof Pause][]).map(([aksi, label, Ikon]) => (
+                    <button key={aksi} disabled={tunggu} className="kecil" title={label} aria-label={label} onClick={() => jalankan(aksi, [a.id])}>
+                      <Ikon size={16} /><span className="md:hidden">{label}</span>
+                    </button>
+                  ))}
                 </div>
               </td>
             </tr>

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Favicon buku dan radio navy coral">
+  <circle cx="32" cy="32" r="30" fill="#102542" />
+  
+  <path d="M16 25 C21.5 25 27.5 27.2 32 30.8 C36.5 27.2 42.5 25 48 25 V47.5 C42.5 47.5 36.5 49.5 32 53 C27.5 49.5 21.5 47.5 16 47.5 Z" fill="#F1F5F9" />
+  <path d="M32 30.8 V53" stroke="#102542" stroke-width="2.2" />
+  
+  <path d="M21 18 C24.5 14, 28.5 14, 32 18 C35.5 22, 39.5 22, 43 18" fill="none" stroke="#FF6B6B" stroke-width="2.8" stroke-linecap="round" />
+  
+  <circle cx="32" cy="18" r="3" fill="#FF6B6B" />
+</svg>

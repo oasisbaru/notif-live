@@ -5,6 +5,7 @@ import { Tambah } from "../form";
 import Nav from "../nav";
 import Tabel from "./tabel";
 
+export const metadata = { title: "Akun" };
 export const dynamic = "force-dynamic";
 
 export default async function HalamanAkun() {

@@ -2,9 +2,11 @@ import { sudahMasuk } from "../lib/auth";
 import { semuaAkun } from "../lib/akun";
 import { db } from "../lib/server";
 import { Masuk } from "./form";
+import { Eye } from "lucide-react";
 import Nav from "./nav";
 import { wib } from "./waktu";
 
+export const metadata = { title: "Beranda" };
 export const dynamic = "force-dynamic";
 
 function lama(mulai: string) {
@@ -47,7 +49,7 @@ export default async function Beranda() {
             <span className="rounded-full bg-coral px-2 py-0.5 text-xs text-[#2D3142]">Live</span>
             <h2 className="break-words font-semibold">{a.nama_tampil ?? a.username}</h2>
             <p className="text-sm text-muted">@{a.username}{mulai.has(a.id) && `, sekitar ${lama(mulai.get(a.id))}`}</p>
-            <a className="tombol" href={`https://www.tiktok.com/@${a.username}/live`} target="_blank" rel="noreferrer">Tonton</a>
+            <a className="tombol" href={`https://www.tiktok.com/@${a.username}/live`} target="_blank" rel="noreferrer"><Eye size={16} />Tonton</a>
           </article>
         ))}
       </section>
