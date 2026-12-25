@@ -3,10 +3,35 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: cek-live
+  cancel-in-progress: false
 jobs:
-  tes:
+  siapkan:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    outputs:
+      daftar: ${{ steps.job.outputs.daftar }}
+      total: ${{ steps.job.outputs.total }}
+    steps:
+      - id: job
+        env:
+          JUMLAH_JOB: ${{ vars.JUMLAH_JOB }}
+        run: |
+          case "$JUMLAH_JOB" in
+            1) daftar='[1]'; total=1 ;;
+            3) daftar='[1,2,3]'; total=3 ;;
+            *) daftar='[1,2]'; total=2 ;;
+          esac
+          echo "daftar=$daftar" >> "$GITHUB_OUTPUT"
+          echo "total=$total" >> "$GITHUB_OUTPUT"
+  cek:
+    needs: siapkan
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        job: ${{ fromJSON(needs.siapkan.outputs.daftar) }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -15,6 +40,9 @@ jobs:
       - run: pip install -r checker/requirements.txt
       - run: python checker/check.py
         env:
+          JOB_KE: ${{ matrix.job }}
+          JOB_TOTAL: ${{ needs.siapkan.outputs.total }}
+          PANEL_URL: ${{ secrets.PANEL_URL }}
+          CHECKER_KEY: ${{ secrets.CHECKER_KEY }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-          TEST_ACCOUNTS: ${{ secrets.TEST_ACCOUNTS }}
