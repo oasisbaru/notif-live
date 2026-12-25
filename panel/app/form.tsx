@@ -1,6 +1,6 @@
 "use client";
-import { Plus, Search } from "lucide-react";
-import { useActionState, useEffect, useState } from "react";
+import { Plus, Search, X } from "lucide-react";
+import { useActionState, useEffect, useRef, useState } from "react";
 import { masuk, tambah } from "./aksi";
 import Unggah from "./unggah";
 
@@ -16,15 +16,29 @@ export function Masuk() {
   );
 }
 
-export function Tambah() {
+export function Tambah({ ringkasan }: { ringkasan: string }) {
+  const jendela = useRef<HTMLDialogElement>(null);
   const [teks, setTeks] = useState("");
   const [posisi, setPosisi] = useState("akhir");
   const [berkas, setBerkas] = useState<{ nama: string; baris: number }[]>([]);
   const [r, aksi, tunggu] = useActionState(tambah, null);
   useEffect(() => { if (r?.pesan) { setTeks(""); setBerkas([]); } }, [r]);
   return (
-    <details className="kartu">
-      <summary className="cursor-pointer font-semibold hover:text-coral"><Plus size={16} className="mr-1 inline" />Tambah akun</summary>
+    <>
+    <header className="flex items-start justify-between gap-3">
+      <div>
+        <h1 className="text-2xl font-semibold">Akun</h1>
+        <p className="text-sm text-muted">{ringkasan}</p>
+      </div>
+      <button type="button" className="tombol shrink-0" onClick={() => jendela.current?.showModal()}><Plus size={16} />Tambah akun</button>
+    </header>
+    {/* klik di luar sengaja tidak menutup, supaya tempelan tidak hilang */}
+    <dialog ref={jendela} aria-labelledby="judul-tambah"
+      className="m-0 mt-auto max-h-[90dvh] w-full max-w-none overflow-y-auto rounded-t-2xl border border-line bg-card p-4 pb-[calc(1rem+env(safe-area-inset-bottom))] text-ink backdrop:bg-black/60 sm:m-auto sm:max-w-lg sm:rounded-2xl">
+      <div className="flex items-center justify-between">
+        <h2 id="judul-tambah" className="text-lg font-semibold">Tambah akun</h2>
+        <button type="button" aria-label="Tutup" className="kecil" onClick={() => jendela.current?.close()}><X size={16} /></button>
+      </div>
       <form action={aksi} className="mt-3 space-y-3">
         <textarea name="teks" rows={5} value={teks} onChange={(e) => setTeks(e.target.value)} className="isian" placeholder="Satu per baris: nama, @nama, atau link profil" aria-label="Daftar akun" />
         <Unggah berkas={berkas}
@@ -48,6 +62,7 @@ export function Tambah() {
           </div>
         )}
       </form>
-    </details>
+    </dialog>
+    </>
   );
 }

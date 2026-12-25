@@ -33,6 +33,26 @@ export default function Daftar({ data, kini }: { data: Baris[]; kini: number }) 
       : urut === "nama" ? nama(a).localeCompare(nama(b))
       : (urut === "terlama" ? 1 : -1) * (Date.parse(a.mulai) - Date.parse(b.mulai)));
 
+  const total = daftar.reduce((n, b) => n + menit(b), 0);
+  // judul hari hanya dipakai kalau urut waktu, supaya urutan lain tidak terpecah
+  const perHari = urut === "terbaru" || urut === "terlama";
+  const kelompok: [string, Baris[]][] = [];
+  for (const b of daftar.slice(0, batas)) {
+    const kunci = perHari ? tanggal(b.mulai) : "";
+    if (kelompok.at(-1)?.[0] !== kunci) kelompok.push([kunci, []]);
+    kelompok.at(-1)![1].push(b);
+  }
+  const judulHari = (k: string) =>
+    k === tanggal(kini) ? "Hari ini"
+    : k === tanggal(kini - 864e5) ? "Kemarin"
+    : new Date(`${k}T12:00:00+07:00`).toLocaleDateString("id-ID", { timeZone: "Asia/Jakarta", weekday: "long", day: "numeric", month: "long" });
+  const jam = (t: string) => new Date(t).toLocaleTimeString("id-ID", { timeZone: "Asia/Jakarta", hour: "2-digit", minute: "2-digit" });
+  const waktu = (b: Baris) => {
+    if (!perHari) return b.selesai ? `${wib(b.mulai)} - ${wib(b.selesai)}` : wib(b.mulai);
+    if (!b.selesai) return jam(b.mulai);
+    return `${jam(b.mulai)} - ${tanggal(b.selesai) === tanggal(b.mulai) ? jam(b.selesai) : wib(b.selesai)}`;
+  };
+
   function csv() {
     const baris = daftar.map((b) =>
       [b.akun.username, b.akun.nama_tampil ?? "", wib(b.mulai), b.selesai ? wib(b.selesai) : "", menit(b), b.selesai ? "selesai" : "live"].map(sel).join(","));
@@ -46,6 +66,10 @@ export default function Daftar({ data, kini }: { data: Baris[]; kini: number }) 
 
   return (
     <section className="space-y-3">
+      <header>
+        <h1 className="text-2xl font-semibold">Riwayat</h1>
+        <p className="text-sm text-muted">{daftar.length} live, total {durasi(total)}</p>
+      </header>
       <input value={cari} onChange={(e) => { setCari(e.target.value); setBatas(50); }} placeholder="Cari akun" aria-label="Cari akun" className="isian" />
       <div className="flex flex-wrap items-center gap-2">
         {pilihan("Rentang", rentang, (v) => { setRentang(v); setHari(""); }, [["1", "Hari ini"], ["7", "7 hari"], ["14", "14 hari"]])}
@@ -54,19 +78,25 @@ export default function Daftar({ data, kini }: { data: Baris[]; kini: number }) 
         {pilihan("Urutan", urut, setUrut, [["terbaru", "Terbaru"], ["terlama", "Terlama"], ["durasi", "Durasi terpanjang"], ["nama", "Nama"]])}
         <button className="tombol" onClick={csv} disabled={!daftar.length}><Download size={16} />Unduh CSV</button>
       </div>
-      <p className="text-sm text-muted">{daftar.length} live. Waktu dan durasi adalah perkiraan (WIB).</p>
-      <ul className="space-y-2">
-        {daftar.slice(0, batas).map((b) => (
-          <li key={b.id} className="kartu grid gap-1 transition-colors hover:border-coral md:grid-cols-4 md:items-center">
-            <Link className="break-all font-medium hover:text-coral" title="Lihat detail akun ini" href={`/akun/${b.akun.username}`}>
-              {nama(b)}<span className="block text-sm font-normal text-muted">@{b.akun.username}</span>
-            </Link>
-            <p className="text-sm">Mulai {wib(b.mulai)}</p>
-            <p className="text-sm">{b.selesai ? `Selesai ${wib(b.selesai)}` : <span className="rounded-full bg-coral px-2 py-0.5 text-[#2D3142]">Masih live</span>}</p>
-            <p className="text-sm md:text-right">{durasi(menit(b))}</p>
-          </li>
-        ))}
-      </ul>
+      <p className="text-sm text-muted">14 hari terakhir. Waktu dan durasi adalah perkiraan (WIB).</p>
+      {kelompok.map(([kunci, isi]) => (
+        <div key={kunci} className="space-y-2">
+          {kunci && <h2 className="pt-2 font-semibold">{judulHari(kunci)}</h2>}
+          <ul className="space-y-2">
+            {isi.map((b) => (
+              <li key={b.id} className="kartu flex flex-wrap items-center justify-between gap-x-4 gap-y-1 transition-colors hover:border-coral">
+                <Link className="min-w-0 break-all font-medium hover:text-coral" title="Lihat detail akun ini" href={`/akun/${b.akun.username}`}>
+                  {nama(b)}<span className="block text-sm font-normal text-muted">@{b.akun.username}</span>
+                </Link>
+                <div className="ml-auto text-right text-sm">
+                  <p>{waktu(b)}</p>
+                  <p>{!b.selesai && <span className="mr-2 rounded-full bg-coral px-2 py-0.5 text-[#2D3142]">Masih live</span>}{durasi(menit(b))}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
       {!daftar.length && <p className="text-muted">Tidak ada riwayat untuk filter ini.</p>}
       {daftar.length > batas && <button className="kecil" onClick={() => setBatas(batas + 50)}>Tampilkan lagi</button>}
     </section>

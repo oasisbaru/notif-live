@@ -10,13 +10,14 @@ export const dynamic = "force-dynamic";
 
 export default async function HalamanAkun() {
   if (!(await sudahMasuk())) redirect("/");
+  const akun = await semuaAkun();
+  const ringkasan = `${akun.length} akun, ${akun.filter((a) => a.aktif && a.sedang_live).length} live, ${akun.filter((a) => a.favorit).length} favorit`;
   return (
     <>
       <Nav />
       <main className="mx-auto max-w-5xl space-y-4 p-4">
-        <h1 className="text-2xl font-semibold">Akun</h1>
-        <Tambah />
-        <Tabel akun={await semuaAkun()} />
+        <Tambah ringkasan={ringkasan} />
+        <Tabel akun={akun} />
       </main>
     </>
   );

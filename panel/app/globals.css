@@ -10,3 +10,4 @@ body{background:var(--bg);color:var(--ink)}
 .isian{@apply w-full rounded-lg border border-line bg-bg px-3 py-2}
 }
 article.kartu{transition:border-color .15s}article.kartu:hover{border-color:#EF8354}
+body:has(dialog[open]){overflow:hidden}

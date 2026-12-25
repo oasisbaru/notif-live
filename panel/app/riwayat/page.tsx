@@ -25,7 +25,6 @@ export default async function Riwayat() {
     <>
       <Nav />
       <main className="mx-auto max-w-5xl space-y-4 p-4">
-        <h1 className="text-2xl font-semibold">Riwayat 14 hari</h1>
         <Daftar data={data} kini={kini} />
       </main>
     </>
