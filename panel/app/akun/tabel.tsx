@@ -1,12 +1,13 @@
 "use client";
-import { ArrowUpToLine, Pause, Play, Trash2 } from "lucide-react";
+import { ArrowUpToLine, Download, ExternalLink, Pause, Play, Trash2 } from "lucide-react";
 import { useState, useTransition } from "react";
 import type { Akun } from "../../lib/akun";
 import { ubahAkun } from "../aksi";
+import { unduh } from "../unduh";
 import { wib } from "../waktu";
 
 const nama = (a: Akun) => a.nama_tampil ?? a.username;
-const status = (a: Akun) => (!a.aktif ? "Dijeda" : a.sedang_live ? "Live" : a.gagal_beruntun ? "Gagal" : "Offline");
+const status = (a: Akun) => (!a.aktif ? "Dijeda" : a.gagal_beruntun >= 5 ? "Perlu dicek" : a.sedang_live ? "Live" : a.gagal_beruntun ? "Gagal" : "Offline");
 const KOLOM = {
   antrian: ["Antrian", (a: Akun, b: Akun) => a.urutan - b.urutan],
   nama: ["Nama", (a: Akun, b: Akun) => nama(a).localeCompare(nama(b))],
@@ -19,6 +20,7 @@ export default function Tabel({ akun }: { akun: Akun[] }) {
   const [cari, setCari] = useState("");
   const [filter, setFilter] = useState("Semua");
   const [urut, setUrut] = useState<[Kunci, number]>(["antrian", 1]);
+  const [format, setFormat] = useState("@");
   const [hal, setHal] = useState(1);
   const [pilih, setPilih] = useState<number[]>([]);
   const [tunggu, mulai] = useTransition();
@@ -40,6 +42,13 @@ export default function Tabel({ akun }: { akun: Akun[] }) {
     mulai(async () => { await ubahAkun(aksi, ids); setPilih([]); });
   }
 
+  // yang dicentang saja, atau semua yang tampil sesuai cari, filter, dan urutan
+  function txt() {
+    const isi = (pilih.length ? daftar.filter((a) => pilih.includes(a.id)) : daftar).map((a) =>
+      format === "link" ? `https://www.tiktok.com/@${a.username}` : (format === "@" ? "@" : "") + a.username);
+    unduh("daftar-akun.txt", isi.join("\r\n"));
+  }
+
   return (
     <section className={`space-y-3 ${pilih.length ? "pb-24" : ""}`}>
       <input value={cari} onChange={(e) => { setCari(e.target.value); reset(); }} placeholder="Cari nama atau username" aria-label="Cari" className="isian" />
@@ -50,6 +59,16 @@ export default function Tabel({ akun }: { akun: Akun[] }) {
         <label className="kecil md:hidden">
           <input type="checkbox" checked={semua} onChange={() => setPilih(semua ? [] : baris.map((a) => a.id))} /> Pilih semua
         </label>
+      </div>
+      <div className="flex flex-wrap gap-2">
+        <select aria-label="Format TXT" value={format} onChange={(e) => setFormat(e.target.value)} className="kecil bg-card">
+          <option value="@">@username</option>
+          <option value="polos">username</option>
+          <option value="link">link profil</option>
+        </select>
+        <button className="kecil" onClick={txt} disabled={!daftar.length}>
+          <Download size={16} />Unduh TXT ({pilih.length || daftar.length})
+        </button>
       </div>
       {pilih.length > 0 && (
         <div className="kartu fixed inset-x-3 bottom-3 z-10 mx-auto flex max-w-xl flex-wrap items-center gap-2 shadow-lg">
@@ -91,8 +110,11 @@ export default function Tabel({ akun }: { akun: Akun[] }) {
               <td className="block pb-2 text-sm md:table-cell md:p-3">
                 <span className="md:hidden">Terakhir live: </span>{a.terakhir_live ? wib(a.terakhir_live) : "-"}
               </td>
-              <td className="block whitespace-nowrap md:table-cell md:p-3">
-                <div className="flex gap-1">
+              <td className="block md:table-cell md:whitespace-nowrap md:p-3">
+                <div className="flex flex-wrap gap-1 md:flex-nowrap">
+                  <a className="kecil" href={`https://www.tiktok.com/@${a.username}`} target="_blank" rel="noreferrer" title="Buka profil" aria-label="Buka profil">
+                    <ExternalLink size={16} /><span className="md:hidden">Profil</span>
+                  </a>
                   {([
                     a.aktif ? ["jeda", "Jeda", Pause] : ["aktifkan", "Aktifkan", Play],
                     ["atas", "Ke atas", ArrowUpToLine],
