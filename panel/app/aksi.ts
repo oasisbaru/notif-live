@@ -42,6 +42,20 @@ export async function ubahAkun(aksi: "jeda" | "aktifkan" | "hapus" | "atas", ids
   revalidatePath("/", "layout");
 }
 
+// favorit hanya untuk tampilan panel, pengecek tidak membacanya
+export async function ubahFavorit(id: number, favorit: boolean) {
+  await wajibMasuk();
+  cek(await db().from("akun").update({ favorit }).eq("id", id));
+  revalidatePath("/", "layout");
+}
+
+export async function ubahJumlahJob(jumlah: number) {
+  await wajibMasuk();
+  if (![1, 2, 3].includes(jumlah)) return;
+  cek(await db().from("pengaturan").update({ jumlah_job: jumlah }).eq("id", 1));
+  revalidatePath("/");
+}
+
 export async function keluar() {
   (await cookies()).delete("sesi");
   redirect("/");

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState, useTransition } from "react";
 import type { Akun } from "../../lib/akun";
 import { ubahAkun } from "../aksi";
+import Bintang from "../bintang";
 import { unduh } from "../unduh";
 import { wib } from "../waktu";
 
@@ -28,12 +29,13 @@ export default function Tabel({ akun }: { akun: Akun[] }) {
 
   const q = cari.trim().replace(/^@/, "").toLowerCase();
   const daftar = akun
-    .filter((a) => filter === "Semua" || (filter === "Gagal" ? a.gagal_beruntun > 0 : status(a) === filter))
+    .filter((a) => filter === "Semua" || (filter === "Favorit" ? a.favorit : filter === "Gagal" ? a.gagal_beruntun > 0 : status(a) === filter))
     .filter((a) => `${a.username} ${a.nama_tampil ?? ""}`.toLowerCase().includes(q))
     .sort((a, b) => KOLOM[urut[0]][1](a, b) * urut[1]);
   const jumlahHal = Math.max(1, Math.ceil(daftar.length / 50));
   const ini = Math.min(hal, jumlahHal);
   const baris = daftar.slice((ini - 1) * 50, ini * 50);
+  const dipilih = pilih.filter((id) => baris.some((b) => b.id === id));
   const semua = baris.length > 0 && baris.every((a) => pilih.includes(a.id));
 
   // pilihan dikosongkan saat tampilan berubah, supaya yang tersembunyi tidak ikut terhapus
@@ -54,7 +56,7 @@ export default function Tabel({ akun }: { akun: Akun[] }) {
     <section className={`space-y-3 ${pilih.length ? "pb-24" : ""}`}>
       <input value={cari} onChange={(e) => { setCari(e.target.value); reset(); }} placeholder="Cari nama atau username" aria-label="Cari" className="isian" />
       <div className="flex flex-wrap items-center gap-2">
-        {["Semua", "Live", "Dijeda", "Gagal"].map((f) => (
+        {["Semua", "Favorit", "Live", "Dijeda", "Gagal"].map((f) => (
           <button key={f} onClick={() => { setFilter(f); reset(); }} className={`kecil ${filter === f ? "bg-coral text-[#2D3142]" : ""}`}>{f}</button>
         ))}
         <label className="kecil md:hidden">
@@ -71,11 +73,11 @@ export default function Tabel({ akun }: { akun: Akun[] }) {
           <Download size={16} />Unduh TXT ({pilih.length || daftar.length})
         </button>
       </div>
-      {pilih.length > 0 && (
+      {dipilih.length > 0 && (
         <div className="kartu fixed inset-x-3 bottom-3 z-10 mx-auto flex max-w-xl flex-wrap items-center gap-2 shadow-lg">
-          <span>{pilih.length} dipilih</span>
+          <span>{dipilih.length} dipilih</span>
           {(["jeda", "aktifkan", "hapus"] as const).map((x) => (
-            <button key={x} disabled={tunggu} onClick={() => jalankan(x, pilih)} className="kecil capitalize">{x === "jeda" ? <Pause size={16} /> : x === "aktifkan" ? <Play size={16} /> : <Trash2 size={16} />}{x}</button>
+            <button key={x} disabled={tunggu} onClick={() => jalankan(x, dipilih)} className="kecil capitalize">{x === "jeda" ? <Pause size={16} /> : x === "aktifkan" ? <Play size={16} /> : <Trash2 size={16} />}{x}</button>
           ))}
         </div>
       )}
@@ -101,10 +103,13 @@ export default function Tabel({ akun }: { akun: Akun[] }) {
                   onChange={() => setPilih(pilih.includes(a.id) ? pilih.filter((i) => i !== a.id) : [...pilih, a.id])} />
               </td>
               <td className="hidden p-3 md:table-cell">{akun.indexOf(a) + 1}</td>
-              <td className="inline-block break-all md:table-cell md:p-3">
+              <td className="inline-block break-all align-top md:table-cell md:p-3 md:align-middle">
+                <div className="flex items-start gap-1">
+                <Bintang id={a.id} favorit={a.favorit} nama={nama(a)} />
                 <Link href={`/akun/${a.username}`} className="block font-medium hover:text-coral">
                   {nama(a)}<span className="block text-sm font-normal text-muted">@{a.username}</span>
                 </Link>
+                </div>
               </td>
               <td className="block py-1 md:table-cell md:p-3">
                 <span className={status(a) === "Live" ? "rounded-full bg-coral px-2 py-0.5 text-sm text-[#2D3142]" : ""}>{status(a)}</span>

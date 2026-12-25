@@ -1,11 +1,11 @@
-import { Eye } from "lucide-react";
+import { Eye, Star } from "lucide-react";
 import Link from "next/link";
 
 // emoji gabungan tetap utuh sebagai satu huruf
 export const huruf = (nama: string) =>
   [...new Intl.Segmenter().segment(nama)][0]?.segment.toUpperCase() ?? "?";
 
-export default function KartuLive({ username, nama, lama }: { username: string; nama: string; lama?: string }) {
+export default function KartuLive({ username, nama, lama, favorit }: { username: string; nama: string; lama?: string; favorit?: boolean }) {
   return (
     <article className="kartu flex flex-col overflow-hidden p-0">
       {/* dua tautan terpisah: area detail di atas, Tonton di bawah garis */}
@@ -14,7 +14,9 @@ export default function KartuLive({ username, nama, lama }: { username: string; 
           {huruf(nama)}
         </span>
         <span className="min-w-0 break-words">
-          <span className="block font-semibold">{nama}</span>
+          <span className="block font-semibold">
+            {favorit && <Star size={14} aria-label="Favorit" className="mr-1 inline fill-coral text-coral" />}{nama}
+          </span>
           <span className="block text-sm text-muted">@{username}</span>
           <span className="block text-sm">{lama ? `Live sekitar ${lama}` : "Sedang live"}</span>
         </span>

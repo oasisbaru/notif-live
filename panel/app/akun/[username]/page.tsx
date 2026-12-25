@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { sudahMasuk } from "../../../lib/auth";
 import { db } from "../../../lib/server";
+import Bintang from "../../bintang";
 import { huruf } from "../../kartu-live";
 import Nav from "../../nav";
 import { durasi, selisih, wib } from "../../waktu";
@@ -37,7 +38,7 @@ export default async function DetailAkun({ params }: Props) {
   const username = (await params).username.toLowerCase();
 
   const { data: akun, error } = await db().from("akun")
-    .select("id, username, nama_tampil, aktif, sedang_live, gagal_beruntun, terakhir_dicek")
+    .select("id, username, nama_tampil, aktif, sedang_live, gagal_beruntun, terakhir_dicek, favorit")
     .eq("username", username).maybeSingle();
   if (error) throw new Error(error.message);
   if (!akun) notFound();
@@ -80,7 +81,10 @@ export default async function DetailAkun({ params }: Props) {
             {huruf(nama)}
           </span>
           <div className="min-w-0 flex-1 break-words">
-            <h1 className="text-2xl font-semibold">{nama}</h1>
+            <div className="flex items-start gap-1">
+              <h1 className="text-2xl font-semibold">{nama}</h1>
+              <Bintang id={akun.id} favorit={akun.favorit} nama={nama} />
+            </div>
             <p className="text-muted">@{akun.username}</p>
             <p className="mt-1">{status}</p>
             {akun.gagal_beruntun > 0 && (
