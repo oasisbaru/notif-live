@@ -1,5 +1,5 @@
 "use client";
-import { Download } from "lucide-react";
+import { Download, Eye } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { unduh } from "../unduh";
@@ -30,8 +30,8 @@ export default function Daftar({ data, kini }: { data: Baris[]; kini: number }) 
     .filter((b) => `@${b.akun.username} ${b.akun.nama_tampil ?? ""}`.toLowerCase().includes(q))
     .sort((a, b) =>
       urut === "durasi" ? menit(b) - menit(a)
-      : urut === "nama" ? nama(a).localeCompare(nama(b))
-      : (urut === "terlama" ? 1 : -1) * (Date.parse(a.mulai) - Date.parse(b.mulai)));
+        : urut === "nama" ? nama(a).localeCompare(nama(b))
+          : (urut === "terlama" ? 1 : -1) * (Date.parse(a.mulai) - Date.parse(b.mulai)));
 
   const total = daftar.reduce((n, b) => n + menit(b), 0);
   // judul hari hanya dipakai kalau urut waktu, supaya urutan lain tidak terpecah
@@ -44,8 +44,8 @@ export default function Daftar({ data, kini }: { data: Baris[]; kini: number }) 
   }
   const judulHari = (k: string) =>
     k === tanggal(kini) ? "Hari ini"
-    : k === tanggal(kini - 864e5) ? "Kemarin"
-    : new Date(`${k}T12:00:00+07:00`).toLocaleDateString("id-ID", { timeZone: "Asia/Jakarta", weekday: "long", day: "numeric", month: "long" });
+      : k === tanggal(kini - 864e5) ? "Kemarin"
+        : new Date(`${k}T12:00:00+07:00`).toLocaleDateString("id-ID", { timeZone: "Asia/Jakarta", weekday: "long", day: "numeric", month: "long" });
   const jam = (t: string) => new Date(t).toLocaleTimeString("id-ID", { timeZone: "Asia/Jakarta", hour: "2-digit", minute: "2-digit" });
   const waktu = (b: Baris) => {
     if (!perHari) return b.selesai ? `${wib(b.mulai)} - ${wib(b.selesai)}` : wib(b.mulai);
@@ -92,6 +92,11 @@ export default function Daftar({ data, kini }: { data: Baris[]; kini: number }) 
                   <p>{waktu(b)}</p>
                   <p>{!b.selesai && <span className="mr-2 rounded-full bg-coral px-2 py-0.5 text-[#2D3142]">Masih live</span>}{durasi(menit(b))}</p>
                 </div>
+                {!b.selesai && (
+                  <a className="tombol w-full sm:w-auto" href={`https://www.tiktok.com/@${b.akun.username}/live`} target="_blank" rel="noreferrer">
+                    <Eye size={16} />Tonton
+                  </a>
+                )}
               </li>
             ))}
           </ul>
